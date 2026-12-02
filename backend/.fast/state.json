@@ -1,0 +1,1357 @@
+{
+  "version": 1,
+  "command": [
+    "python",
+    "-m",
+    "scripts.bench_workload"
+  ],
+  "lang": "python",
+  "runtime": "C:\\Users\\gilwa\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "base": ".",
+  "wall": 1.375789800003986,
+  "hotspots": [
+    {
+      "id": "app.services.border_detection.detect_frame_borders",
+      "file": "app/services/border_detection.py",
+      "line": 99,
+      "end_line": 111,
+      "name": "detect_frame_borders",
+      "qualname": "detect_frame_borders",
+      "module": "app.services.border_detection",
+      "kind": "function",
+      "ncalls": 150,
+      "tottime": 0.0131307,
+      "cumtime": 0.1679236,
+      "share": 0.1220561454951283,
+      "self_share": 0.00954411785867431,
+      "portability": 1.0,
+      "score": 0.1220561454951283,
+      "blockers": [],
+      "warnings": [
+        "calls scan_gray_borders, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "frame",
+          "annotation": "np.ndarray",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "detect_black",
+          "annotation": "bool",
+          "default": "True",
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "detect_white",
+          "annotation": "bool",
+          "default": "False",
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "sensitivity",
+          "annotation": "float",
+          "default": "0.85",
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "Dict[str, int]",
+      "source": "def detect_frame_borders(\n    frame: np.ndarray,\n    detect_black: bool = True,\n    detect_white: bool = False,\n    sensitivity: float = 0.85\n) -> Dict[str, int]:\n    \"\"\"\n    Analyzes single video frame for uniform black or white edge bars.\n    Returns: {'top': int, 'bottom': int, 'left': int, 'right': int}\n    \"\"\"\n    h, w = frame.shape[:2]\n    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n    return scan_gray_borders(gray.tobytes(), w, h, detect_black, detect_white, sensitivity)",
+      "calls": [
+        "scan_gray_borders"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.whisper_service.parse_srt_text",
+      "file": "app/services/whisper_service.py",
+      "line": 27,
+      "end_line": 59,
+      "name": "parse_srt_text",
+      "qualname": "parse_srt_text",
+      "module": "app.services.whisper_service",
+      "kind": "function",
+      "ncalls": 51,
+      "tottime": 0.0373963,
+      "cumtime": 0.1013086,
+      "share": 0.07363668490615825,
+      "self_share": 0.02718169592469115,
+      "portability": 1.0,
+      "score": 0.07363668490615825,
+      "blockers": [],
+      "warnings": [
+        "calls _hms_to_seconds, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "content",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "List[Dict[str, Any]]",
+      "source": "def parse_srt_text(content: str) -> List[Dict[str, Any]]:\n    \"\"\"Parses SRT (or WebVTT-like) subtitle text into CaptionCue dicts.\"\"\"\n    cleaned = (content or \"\").lstrip(\"\\ufeff\").replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    blocks = re.split(r\"\\n{2,}\", cleaned.strip())\n    cues: List[Dict[str, Any]] = []\n\n    for block in blocks:\n        lines = [ln.strip() for ln in block.split(\"\\n\") if ln.strip()]\n        if not lines:\n            continue\n        time_line_idx = -1\n        match = None\n        for idx, ln in enumerate(lines):\n            m = _SRT_TIME_RE.search(ln)\n            if m:\n                time_line_idx = idx\n                match = m\n                break\n        if not match or time_line_idx < 0:\n            continue\n        start = _hms_to_seconds(*match.groups()[:4])\n        end = _hms_to_seconds(*match.groups()[4:8])\n        text_lines = lines[time_line_idx + 1 :]\n        raw_text = \"\\n\".join(text_lines)\n        plain_text = re.sub(r\"<[^>]+>\", \"\", raw_text).strip()\n        if plain_text and end > start:\n            cues.append({\n                \"text\": plain_text,\n                \"start\": round(start, 3),\n                \"end\": round(end, 3),\n            })\n\n    return cues",
+      "calls": [
+        "_hms_to_seconds"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains._wrap_caption",
+      "file": "app/services/filter_chains.py",
+      "line": 52,
+      "end_line": 66,
+      "name": "_wrap_caption",
+      "qualname": "_wrap_caption",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 3000,
+      "tottime": 0.0199372,
+      "cumtime": 0.0328718,
+      "share": 0.023893039474420265,
+      "self_share": 0.014491457924707856,
+      "portability": 1.0,
+      "score": 0.023893039474420265,
+      "blockers": [],
+      "warnings": [],
+      "params": [
+        {
+          "name": "text",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "max_chars",
+          "annotation": "int",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "str",
+      "source": "def _wrap_caption(text: str, max_chars: int) -> str:\n    lines = []\n    for paragraph in text.splitlines() or [text]:\n        words = paragraph.split()\n        line = \"\"\n        for word in words:\n            candidate = f\"{line} {word}\".strip()\n            if line and len(candidate) > max_chars:\n                lines.append(line)\n                line = word\n            else:\n                line = candidate\n        if line:\n            lines.append(line)\n    return \"\\n\".join(lines)",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains._escape_drawtext",
+      "file": "app/services/filter_chains.py",
+      "line": 69,
+      "end_line": 77,
+      "name": "_escape_drawtext",
+      "qualname": "_escape_drawtext",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 3100,
+      "tottime": 0.0037141,
+      "cumtime": 0.0075532,
+      "share": 0.00549008286002565,
+      "self_share": 0.0026996129786608677,
+      "portability": 1.0,
+      "score": 0.00549008286002565,
+      "blockers": [],
+      "warnings": [],
+      "params": [
+        {
+          "name": "text",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "str",
+      "source": "def _escape_drawtext(text: str) -> str:\n    return (\n        text.replace(\"\\\\\", r\"\\\\\")\n        .replace(\"'\", r\"\\'\")\n        .replace(\":\", r\"\\:\")\n        .replace(\",\", r\"\\,\")\n        .replace(\"%\", r\"\\%\")\n        .replace(\"\\n\", r\"\\n\")\n    )",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains._num",
+      "file": "app/services/filter_chains.py",
+      "line": 16,
+      "end_line": 20,
+      "name": "_num",
+      "qualname": "_num",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 3200,
+      "tottime": 0.003193,
+      "cumtime": 0.0041298,
+      "share": 0.003001766694293006,
+      "self_share": 0.0023208487226687893,
+      "portability": 1.0,
+      "score": 0.003001766694293006,
+      "blockers": [],
+      "warnings": [],
+      "params": [
+        {
+          "name": "value",
+          "annotation": "Any",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "default",
+          "annotation": "float",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "low",
+          "annotation": "float",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "high",
+          "annotation": "float",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "float",
+      "source": "def _num(value: Any, default: float, low: float, high: float) -> float:\n    try:\n        return max(low, min(high, float(value)))\n    except (TypeError, ValueError):\n        return default",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains.build_filter_chain",
+      "file": "app/services/filter_chains.py",
+      "line": 323,
+      "end_line": 349,
+      "name": "build_filter_chain",
+      "qualname": "build_filter_chain",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0011613,
+      "cumtime": 0.0032868000000000003,
+      "share": 0.0023890277424578068,
+      "self_share": 0.0008440969688804463,
+      "portability": 1.0,
+      "score": 0.0023890277424578068,
+      "blockers": [],
+      "warnings": [
+        "calls _mixed_channel_mixer, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "f",
+          "annotation": "Dict[str, Any]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "grain_strength",
+          "annotation": "int",
+          "default": "0",
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "list[str]",
+      "source": "def build_filter_chain(f: Dict[str, Any], grain_strength: int = 0) -> list[str]:\n    \"\"\"FFmpeg filters equivalent to the live preview (SVG) in the editor + optional temporal grain.\"\"\"\n    chain: list[str] = []\n    if f[\"brightness\"] or f[\"contrast\"] or f[\"saturation\"]:\n        chain.append(\n            f\"eq=contrast={1 + f['contrast'] / 100:.4f}\"\n            f\":brightness={f['brightness'] / 100 * 0.4:.4f}\"\n            f\":saturation={max(0.0, 1 + f['saturation'] / 100):.4f}\"\n        )\n    temp_k = f[\"temperature\"] / 100 * 0.3\n    if temp_k:\n        chain.append(f\"colorchannelmixer=rr={1 + temp_k:.4f}:bb={1 - temp_k:.4f}\")\n    if f[\"grayscale\"] > 0:\n        chain.append(_mixed_channel_mixer(_LUMA, f[\"grayscale\"] / 100))\n    if f[\"sepia\"] > 0:\n        chain.append(_mixed_channel_mixer(_SEPIA, f[\"sepia\"] / 100))\n    if f[\"sharpness\"] > 0:\n        chain.append(f\"unsharp=5:5:{f['sharpness'] / 100 * 2.0:.3f}:5:5:0\")\n    if f[\"blur\"] > 0:\n        chain.append(f\"gblur=sigma={f['blur'] / 100 * 6:.3f}\")\n    if f[\"vignette\"] > 0:\n        angle = 1.5708 - (f[\"vignette\"] / 100) * (1.5708 - 0.3927)\n        chain.append(f\"vignette=angle={angle:.4f}\")\n    if grain_strength > 0:\n        g = max(1, min(20, int(grain_strength)))\n        chain.append(f\"noise=alls={g}:allf=t\")\n    return chain",
+      "calls": [
+        "_mixed_channel_mixer"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains.resolve_audio",
+      "file": "app/services/filter_chains.py",
+      "line": 361,
+      "end_line": 383,
+      "name": "resolve_audio",
+      "qualname": "resolve_audio",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0012924,
+      "cumtime": 0.0032834,
+      "share": 0.00238655643470426,
+      "self_share": 0.0009393876884363116,
+      "portability": 1.0,
+      "score": 0.00238655643470426,
+      "blockers": [],
+      "warnings": [
+        "calls _num, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "audio",
+          "annotation": "Optional[Any]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "Dict[str, Any]",
+      "source": "def resolve_audio(audio: Optional[Any]) -> Dict[str, Any]:\n    \"\"\"Normalize audio settings (same ranges as frontend/src/utils/audio.ts).\"\"\"\n    raw: Dict[str, Any] = {}\n    if hasattr(audio, \"model_dump\"):\n        raw = audio.model_dump()\n    elif isinstance(audio, dict):\n        raw = dict(audio)\n\n    bands_raw = raw.get(\"bands\") if isinstance(raw.get(\"bands\"), (list, tuple)) else []\n    bands = [\n        _num(bands_raw[i] if i < len(bands_raw) else 0.0, 0.0, -12.0, 12.0)\n        for i in range(len(EQ_BANDS_HZ))\n    ]\n    return {\n        \"bands\": bands,\n        \"volume\": _num(raw.get(\"volume\"), 100.0, 0.0, 200.0),\n        \"enhance\": bool(raw.get(\"enhance\", False)),\n        \"denoise\": bool(raw.get(\"denoise\", False)),\n        \"normalize\": bool(raw.get(\"normalize\", False)),\n        \"pinkNoise\": bool(raw.get(\"pinkNoise\", False)),\n        \"pitchShift\": _num(raw.get(\"pitchShift\"), 0.0, -2.0, 2.0),\n        \"mute\": bool(raw.get(\"mute\", False)),\n    }",
+      "calls": [
+        "_num"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains.build_audio_chain",
+      "file": "app/services/filter_chains.py",
+      "line": 402,
+      "end_line": 433,
+      "name": "build_audio_chain",
+      "qualname": "build_audio_chain",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0012642,
+      "cumtime": 0.0029329,
+      "share": 0.002131793679522484,
+      "self_share": 0.0009188903711863086,
+      "portability": 1.0,
+      "score": 0.002131793679522484,
+      "blockers": [],
+      "warnings": [
+        "calls _atempo_chain, _num, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "a",
+          "annotation": "Dict[str, Any]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "speed",
+          "annotation": "float",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "audio_trim",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "list[str]",
+      "source": "def build_audio_chain(a: Dict[str, Any], speed: float, audio_trim: str) -> list[str]:\n    \"\"\"FFmpeg audio filters: trim, speed, quality enhancement, equalizer, volume, loudness.\"\"\"\n    chain: list[str] = []\n    if audio_trim:\n        chain.extend(audio_trim.split(\",\"))\n    chain.extend(_atempo_chain(speed))\n\n    pitch_semitones = _num(a.get(\"pitchShift\"), 0.0, -2.0, 2.0)\n    if abs(pitch_semitones) >= 0.05:\n        pitch_ratio = round(2.0 ** (pitch_semitones / 12.0), 5)\n        chain.append(f\"rubberband=pitch={pitch_ratio}\")\n\n    if a[\"enhance\"]:\n        chain.append(\"highpass=f=70\")\n    if a[\"denoise\"]:\n        chain.append(\"afftdn=nr=12:nf=-35\")\n\n    eq_bands = [(hz, gain) for hz, gain in zip(EQ_BANDS_HZ, a[\"bands\"]) if abs(gain) >= 0.1]\n    if eq_bands:\n        chain.append(\"aresample=48000\")\n        chain.extend(f\"equalizer=f={hz}:t=o:w=1:g={gain:.1f}\" for hz, gain in eq_bands)\n\n    if a[\"enhance\"]:\n        chain.append(\"acompressor=threshold=0.0631:ratio=3:attack=10:release=250:makeup=2\")\n    if abs(a[\"volume\"] - 100.0) > 0.01:\n        chain.append(f\"volume={a['volume'] / 100:.3f}\")\n    if a[\"normalize\"]:\n        chain.append(\"loudnorm=I=-16:TP=-1.5:LRA=11\")\n        chain.append(\"aresample=48000\")\n    if a[\"enhance\"] or a[\"normalize\"] or any(gain > 0 for _, gain in eq_bands) or a[\"volume\"] > 100:\n        chain.append(\"alimiter=limit=0.95:level=0\")\n    return chain",
+      "calls": [
+        "_atempo_chain",
+        "_num"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains.resolve_filters",
+      "file": "app/services/filter_chains.py",
+      "line": 287,
+      "end_line": 310,
+      "name": "resolve_filters",
+      "qualname": "resolve_filters",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0010835,
+      "cumtime": 0.0029278000000000004,
+      "share": 0.0021280867178921645,
+      "self_share": 0.0007875476326375299,
+      "portability": 1.0,
+      "score": 0.0021280867178921645,
+      "blockers": [],
+      "warnings": [
+        "calls _num, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "filters",
+          "annotation": "Optional[Any]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "Dict[str, Any]",
+      "source": "def resolve_filters(filters: Optional[Any]) -> Dict[str, Any]:\n    \"\"\"Normalize visual filter settings (same ranges as frontend/src/utils/filters.ts).\"\"\"\n    raw: Dict[str, Any] = {}\n    if hasattr(filters, \"model_dump\"):\n        raw = filters.model_dump()\n    elif isinstance(filters, dict):\n        raw = dict(filters)\n\n    edge = raw.get(\"edgeCrop\") or {}\n    return {\n        \"brightness\": _num(raw.get(\"brightness\"), 0.0, -100.0, 100.0),\n        \"contrast\": _num(raw.get(\"contrast\"), 0.0, -100.0, 100.0),\n        \"saturation\": _num(raw.get(\"saturation\"), 0.0, -100.0, 100.0),\n        \"temperature\": _num(raw.get(\"temperature\"), 0.0, -100.0, 100.0),\n        \"grayscale\": _num(raw.get(\"grayscale\"), 0.0, 0.0, 100.0),\n        \"sepia\": _num(raw.get(\"sepia\"), 0.0, 0.0, 100.0),\n        \"vignette\": _num(raw.get(\"vignette\"), 0.0, 0.0, 100.0),\n        \"sharpness\": _num(raw.get(\"sharpness\"), 0.0, 0.0, 100.0),\n        \"blur\": _num(raw.get(\"blur\"), 0.0, 0.0, 100.0),\n        \"edge\": {\n            side: _num(edge.get(side), 0.0, 0.0, 40.0) for side in (\"top\", \"bottom\", \"left\", \"right\")\n        },\n        \"cropMode\": \"keep\" if raw.get(\"cropMode\") == \"keep\" else \"fill\",\n    }",
+      "calls": [
+        "_num"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "scripts/bench_workload.py:make_sample_srt",
+      "file": "scripts/bench_workload.py",
+      "line": 94,
+      "end_line": 104,
+      "name": "make_sample_srt",
+      "qualname": "make_sample_srt",
+      "module": "__main__",
+      "kind": "function",
+      "ncalls": 2,
+      "tottime": 0.00031,
+      "cumtime": 0.0003489,
+      "share": 0.00025359978682716584,
+      "self_share": 0.0002253251187057077,
+      "portability": 1.0,
+      "score": 0.00025359978682716584,
+      "blockers": [],
+      "warnings": [],
+      "params": [
+        {
+          "name": "num_cues",
+          "annotation": "int",
+          "default": "80",
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "str",
+      "source": "def make_sample_srt(num_cues: int = 80) -> str:\n    blocks = []\n    for i in range(num_cues):\n        start_s = i * 2\n        end_s = start_s + 1\n        blocks.append(\n            f\"{i + 1}\\n\"\n            f\"00:{start_s // 60:02d}:{start_s % 60:02d},150 --> 00:{end_s // 60:02d}:{end_s % 60:02d},900\\n\"\n            f\"<i>Legenda de exemplo número {i + 1}</i> com texto realista para Reels\\n\"\n        )\n    return \"\\n\".join(blocks)",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "scripts/bench_workload.py:main",
+      "file": "scripts/bench_workload.py",
+      "line": 107,
+      "end_line": 165,
+      "name": "main",
+      "qualname": "main",
+      "module": "__main__",
+      "kind": "function",
+      "ncalls": 1,
+      "tottime": 0.0235512,
+      "cumtime": 0.6968127000000001,
+      "share": 0.5064819494940151,
+      "self_share": 0.017118312695683428,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "does I/O: print"
+      ],
+      "warnings": [
+        "calls make_sample_srt, make_synthetic_frames, they get ported together with it",
+        "missing type hints, types are inferred from recorded calls"
+      ],
+      "params": [],
+      "returns": null,
+      "source": "def main():\n    frames = make_synthetic_frames()\n\n    # 1. Border detection: simulate 15 videos x 6 frames = 90 frames\n    border_results = []\n    for _ in range(15):\n        for frame, db, dw, sens in frames:\n            border_results.append(detect_frame_borders(frame, db, dw, sens))\n\n    # 2. SRT parsing & word grouping: simulate 50 videos\n    srt_text = make_sample_srt(120)\n    words = [\n        {\"word\": f\"palavra{i}\" + (\".\" if i % 7 == 6 else \"\"), \"start\": i * 0.25, \"end\": i * 0.25 + 0.2}\n        for i in range(400)\n    ]\n    srt_count = 0\n    for _ in range(50):\n        cues = parse_srt_text(srt_text)\n        grouped = _group_words_to_cues(words, 5)\n        srt_count += len(cues) + len(grouped)\n\n    # 3. Filter chain & caption/watermark & naming for 100-video batch\n    videos = [\n        VideoItem(id=f\"vid-{i}\", filename=f\"clip_{i}.mp4\", originalName=f\"{i}_user_#fyp#viral#reels clip.mp4\", size=1000)\n        for i in range(100)\n    ]\n    cfg = ProjectConfig(videos=videos, exportNaming=ExportNamingConfig(mode=\"clean\"))\n    names = build_batch_output_names(cfg)\n\n    sample_cues = parse_srt_text(make_sample_srt(30))\n    filter_total = 0\n    for i in range(100):\n        afp = compute_anti_fingerprint_variation({\"enabled\": True, \"seed\": 42, \"grainStrength\": 4}, f\"vid-{i}\", i)\n        flt = resolve_filters({\n            \"brightness\": 5 + afp[\"brightnessDelta\"],\n            \"contrast\": 10,\n            \"saturation\": 12,\n            \"temperature\": 15,\n            \"sepia\": 20,\n            \"vignette\": 25,\n            \"sharpness\": 15,\n        })\n        vchain = build_filter_chain(flt, grain_strength=afp[\"grainStrength\"])\n        aud = resolve_audio({\"bands\": [2, 1, 0, -1, 0, 2, 3, 1, 0, -2], \"volume\": 110, \"enhance\": True, \"normalize\": True})\n        achain = build_audio_chain(aud, 1.04, \"atrim=start=0.5:end=30.0,asetpts=PTS-STARTPTS\")\n        fc, lbl = _attach_caption_filters(\n            \"[0:v]scale=1080:1920[outv]\",\n            \"outv\",\n            {\"captions\": sample_cues, \"captionFontSize\": 48, \"captionPosition\": \"bottom\"},\n            {\"x\": 0, \"y\": 0, \"width\": 1080, \"height\": 1920},\n            {\"width\": 1080, \"height\": 1920},\n            None,\n            60.0,\n            True,\n        )\n        fc, lbl = _attach_watermark_filter(fc, lbl, {\"enabled\": True, \"text\": \"@meu_canal\", \"position\": \"moving\"})\n        filter_total += len(vchain) + len(achain) + len(fc)\n\n    print(f\"Done: borders={len(border_results)}, srt={srt_count}, names={len(names)}, filter_len={filter_total}\")",
+      "calls": [
+        "make_sample_srt",
+        "make_synthetic_frames"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "scripts/bench_workload.py:make_synthetic_frames",
+      "file": "scripts/bench_workload.py",
+      "line": 27,
+      "end_line": 91,
+      "name": "make_synthetic_frames",
+      "qualname": "make_synthetic_frames",
+      "module": "__main__",
+      "kind": "function",
+      "ncalls": 1,
+      "tottime": 0.1504137,
+      "cumtime": 0.1748623,
+      "share": 0.1270995758214615,
+      "self_share": 0.10932898324988614,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "not deterministic: numpy.random.default_rng"
+      ],
+      "warnings": [
+        "already uses np, less to gain",
+        "missing type hints, types are inferred from recorded calls"
+      ],
+      "params": [],
+      "returns": null,
+      "source": "def make_synthetic_frames():\n    \"\"\"Creates realistic 1080x1920 and 720x1280 frames with various black/white borders.\"\"\"\n    rng = np.random.default_rng(42)\n    base_content = rng.integers(70, 190, size=(1920, 1080, 3), dtype=np.uint8)\n    frames = []\n\n    # 1. Black letterbox top/bottom (240px each)\n    f1 = base_content.copy()\n    f1[:240, :, :] = 12\n    f1[-240:, :, :] = 15\n    frames.append((f1, True, False, 0.85))\n\n    # 2. White meme header/footer (320px top, 180px bottom)\n    f2 = base_content.copy()\n    f2[:320, :, :] = 242\n    f2[-180:, :, :] = 238\n    frames.append((f2, True, True, 0.85))\n\n    # 3. Black pillarbox left/right (160px each)\n    f3 = base_content.copy()\n    f3[:, :160, :] = 18\n    f3[:, -160:, :] = 14\n    frames.append((f3, True, False, 0.80))\n\n    # 4. Both letterbox + pillarbox\n    f4 = base_content.copy()\n    f4[:200, :, :] = 10\n    f4[-200:, :, :] = 10\n    f4[:, :120, :] = 10\n    f4[:, -120:, :] = 10\n    frames.append((f4, True, False, 0.90))\n\n    # 5. Clean frame (no borders)\n    frames.append((base_content.copy(), True, True, 0.85))\n\n    # 6. 720x1280 with black bars (921 KB grayscale < 1 MiB recording cap)\n    f6 = rng.integers(80, 180, size=(1280, 720, 3), dtype=np.uint8)\n    f6[:180, :, :] = 20\n    f6[-160:, :, :] = 22\n    frames.append((f6, True, False, 0.85))\n\n    # 7. 720x1280 with white meme header & black pillarbox\n    f7 = rng.integers(80, 180, size=(1280, 720, 3), dtype=np.uint8)\n    f7[:220, :, :] = 240\n    f7[:, :90, :] = 15\n    f7[:, -90:, :] = 15\n    frames.append((f7, True, True, 0.80))\n\n    # 8. 480x854 clean & mixed bars\n    f8 = rng.integers(75, 185, size=(854, 480, 3), dtype=np.uint8)\n    f8[:100, :, :] = 25\n    f8[-110:, :, :] = 250\n    frames.append((f8, True, True, 0.90))\n\n    # 9. 640x360 landscape with pillarbox\n    f9 = rng.integers(75, 185, size=(360, 640, 3), dtype=np.uint8)\n    f9[:, :100, :] = 10\n    f9[:, -100:, :] = 12\n    frames.append((f9, True, False, 0.75))\n\n    # 10. 480x640 no borders\n    f10 = rng.integers(75, 185, size=(640, 480, 3), dtype=np.uint8)\n    frames.append((f10, True, True, 0.85))\n\n    return frames",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.whisper_service._group_words_to_cues",
+      "file": "app/services/whisper_service.py",
+      "line": 137,
+      "end_line": 164,
+      "name": "_group_words_to_cues",
+      "qualname": "_group_words_to_cues",
+      "module": "app.services.whisper_service",
+      "kind": "function",
+      "ncalls": 50,
+      "tottime": 0.0299294,
+      "cumtime": 0.1033669,
+      "share": 0.07513277100884198,
+      "self_share": 0.02175434067029228,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "writes global state"
+      ],
+      "warnings": [],
+      "params": [
+        {
+          "name": "words",
+          "annotation": "List[Dict[str, Any]]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "max_words",
+          "annotation": "int",
+          "default": "5",
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "List[Dict[str, Any]]",
+      "source": "def _group_words_to_cues(words: List[Dict[str, Any]], max_words: int = 5) -> List[Dict[str, Any]]:\n    cues: List[Dict[str, Any]] = []\n    buf: List[Dict[str, Any]] = []\n    limit = max(1, min(14, int(max_words)))\n\n    def _flush():\n        nonlocal buf\n        if not buf:\n            return\n        text = \" \".join(str(w[\"word\"]).strip() for w in buf).strip()\n        text = re.sub(r\"\\s+([,.!?;:])\", r\"\\1\", text)\n        start = float(buf[0][\"start\"])\n        end = max(start + 0.1, float(buf[-1][\"end\"]))\n        if text:\n            cues.append({\"text\": text, \"start\": round(start, 3), \"end\": round(end, 3)})\n        buf = []\n\n    for w in words:\n        token = str(w.get(\"word\") or \"\").strip()\n        if not token:\n            continue\n        if buf and (float(w[\"start\"]) - float(buf[-1][\"end\"]) > 0.75):\n            _flush()\n        buf.append(w)\n        if len(buf) >= limit or token.endswith((\".\", \"!\", \"?\", \";\")):\n            _flush()\n    _flush()\n    return cues",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains._attach_caption_filters",
+      "file": "app/services/filter_chains.py",
+      "line": 80,
+      "end_line": 176,
+      "name": "_attach_caption_filters",
+      "qualname": "_attach_caption_filters",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0206812,
+      "cumtime": 0.08257600000000001,
+      "share": 0.060020796781427486,
+      "self_share": 0.015032238209601556,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "calls _caption_font_file, which does I/O: os.environ.get, pathlib.Path"
+      ],
+      "warnings": [
+        "calls _caption_font_file, _escape_drawtext, _wrap_caption, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "filter_complex",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "video_label",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "settings",
+          "annotation": "Dict[str, Any]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "slot",
+          "annotation": "Dict[str, int]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "source_resolution",
+          "annotation": "Optional[Dict[str, int]]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "crop",
+          "annotation": "Optional[Dict[str, int]]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "source_duration",
+          "annotation": "float",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "trim_enabled",
+          "annotation": "bool",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "trim_start_sec",
+          "annotation": "float",
+          "default": "0.5",
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "speed",
+          "annotation": "float",
+          "default": "1.0",
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "trim_end_sec",
+          "annotation": "Optional[float]",
+          "default": "None",
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "tuple[str, str]",
+      "source": "def _attach_caption_filters(\n    filter_complex: str,\n    video_label: str,\n    settings: Dict[str, Any],\n    slot: Dict[str, int],\n    source_resolution: Optional[Dict[str, int]],\n    crop: Optional[Dict[str, int]],\n    source_duration: float,\n    trim_enabled: bool,\n    trim_start_sec: float = 0.5,\n    speed: float = 1.0,\n    trim_end_sec: Optional[float] = None,\n) -> tuple[str, str]:\n    captions = settings.get(\"captions\") or []\n    cues = [cue for cue in captions if isinstance(cue, dict) and str(cue.get(\"text\", \"\")).strip()]\n    if not cues:\n        return filter_complex, video_label\n\n    slot_x = int(slot.get(\"x\", 0))\n    slot_y = int(slot.get(\"y\", 0))\n    slot_w = max(2, int(slot.get(\"width\", 2)))\n    slot_h = max(2, int(slot.get(\"height\", 2)))\n    region_x, region_y, region_w, region_h = slot_x, slot_y, slot_w, slot_h\n    if settings.get(\"fit\") == \"contain\" and source_resolution:\n        src_w = max(2, int(source_resolution.get(\"width\", slot_w)))\n        src_h = max(2, int(source_resolution.get(\"height\", slot_h)))\n        if crop:\n            src_w = max(2, src_w - max(0, int(crop.get(\"left\", 0))) - max(0, int(crop.get(\"right\", 0))))\n            src_h = max(2, src_h - max(0, int(crop.get(\"top\", 0))) - max(0, int(crop.get(\"bottom\", 0))))\n        rotation = int(settings.get(\"rotation\", 0))\n        if rotation in (90, 270):\n            src_w, src_h = src_h, src_w\n        scale = min(slot_w / src_w, slot_h / src_h) * float(settings.get(\"zoom\", 1.0))\n        region_w, region_h = src_w * scale, src_h * scale\n        region_x += (slot_w - region_w) / 2 + float(settings.get(\"offsetX\", 0))\n        region_y += (slot_h - region_h) / 2 + float(settings.get(\"offsetY\", 0))\n\n    font_family = str(settings.get(\"captionFontFamily\", \"Arial\"))\n    if font_family not in {\"Arial\", \"Verdana\", \"Georgia\", \"Times New Roman\"}:\n        font_family = \"Arial\"\n    font_size = max(12, min(240, int(settings.get(\"captionFontSize\", 48))))\n    bold = bool(settings.get(\"captionBold\", True))\n    font_file = _caption_font_file(font_family, bold)\n    color = str(settings.get(\"captionColor\", \"#ffffff\")).lstrip(\"#\")\n    if not re.fullmatch(r\"[0-9a-fA-F]{6}\", color):\n        color = \"FFFFFF\"\n\n    position = settings.get(\"captionPosition\", \"bottom\")\n    caption_x = settings.get(\"captionX\")\n    caption_y = settings.get(\"captionY\")\n    margin = max(10, round(font_size * 0.25))\n\n    if (position == \"custom\" or caption_y is not None) and caption_y is not None:\n        y_expr = f\"{slot_y + int(caption_y)}\"\n    else:\n        y_expr = {\n            \"top\": f\"{region_y + margin}\",\n            \"center\": f\"{region_y}+({region_h}-text_h)/2\",\n            \"bottom\": f\"{region_y}+{region_h}-text_h-{margin}\",\n        }.get(position, f\"{region_y}+{region_h}-text_h-{margin}\")\n\n    if (position == \"custom\" or caption_x is not None) and caption_x is not None:\n        x_expr = f\"{slot_x + int(caption_x)}\"\n    else:\n        x_expr = f\"{region_x}+( {region_w}-text_w )/2\"\n\n    max_chars = max(8, int(region_w / (font_size * 0.56)))\n    speed = max(0.25, min(4.0, speed or 1.0))\n    trim_offset = trim_start_sec if trim_enabled else 0.0\n    effective_source_end = trim_end_sec if (trim_enabled and trim_end_sec is not None) else source_duration\n    final_end = ((effective_source_end - trim_offset) / speed) if trim_enabled else (source_duration / speed)\n\n    input_label = f\"caption_source_{video_label}\"\n    filter_complex = filter_complex.replace(f\"[{video_label}]\", f\"[{input_label}]\", 1)\n    previous_label = input_label\n    for index, cue in enumerate(cues):\n        text = _wrap_caption(str(cue.get(\"text\", \"\")).strip(), max_chars)\n        escaped_text = _escape_drawtext(text)\n        try:\n            cue_start = max(0.0, (float(cue.get(\"start\", 0.0)) - trim_offset) / speed)\n            cue_end = min((float(cue.get(\"end\", source_duration or 60.0)) - trim_offset) / speed, final_end or 1_000_000.0)\n        except (TypeError, ValueError):\n            continue\n        if cue_end <= cue_start:\n            continue\n        next_label = f\"caption_{index}_{video_label}\"\n        font_option = f\":fontfile='{font_file}'\" if font_file else f\":font='{font_family}'\"\n        box_option = \":box=1:boxcolor=black@0.55:boxborderw=12\" if settings.get(\"captionBackground\", True) else \":box=0\"\n        drawtext = (\n            f\"[{previous_label}]drawtext=text='{escaped_text}'{font_option}\"\n            f\":fontsize={font_size}:fontcolor=0x{color}:borderw=2:bordercolor=black@0.9:expansion=none\"\n            f\":x='{x_expr}':y='{y_expr}'{box_option}\"\n            f\":enable='between(t\\\\,{cue_start:.3f}\\\\,{cue_end:.3f})'[{next_label}]\"\n        )\n        filter_complex += f\";{drawtext}\"\n        previous_label = next_label\n    return filter_complex, previous_label",
+      "calls": [
+        "_caption_font_file",
+        "_escape_drawtext",
+        "_wrap_caption"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.whisper_service._group_words_to_cues.<locals>._flush",
+      "file": "app/services/whisper_service.py",
+      "line": 142,
+      "end_line": 152,
+      "name": "_flush",
+      "qualname": "_group_words_to_cues.<locals>._flush",
+      "module": "app.services.whisper_service",
+      "kind": "nested",
+      "ncalls": 5750,
+      "tottime": 0.0144029,
+      "cumtime": 0.056554900000000005,
+      "share": 0.04110722437383687,
+      "self_share": 0.010468823071633668,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "nested function",
+        "writes global state"
+      ],
+      "warnings": [
+        "missing type hints, types are inferred from recorded calls"
+      ],
+      "params": [],
+      "returns": null,
+      "source": "    def _flush():\n        nonlocal buf\n        if not buf:\n            return\n        text = \" \".join(str(w[\"word\"]).strip() for w in buf).strip()\n        text = re.sub(r\"\\s+([,.!?;:])\", r\"\\1\", text)\n        start = float(buf[0][\"start\"])\n        end = max(start + 0.1, float(buf[-1][\"end\"]))\n        if text:\n            cues.append({\"text\": text, \"start\": round(start, 3), \"end\": round(end, 3)})\n        buf = []",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains._caption_font_file",
+      "file": "app/services/filter_chains.py",
+      "line": 37,
+      "end_line": 49,
+      "name": "_caption_font_file",
+      "qualname": "_caption_font_file",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 200,
+      "tottime": 0.0015913,
+      "cumtime": 0.028804600000000003,
+      "share": 0.02093677391700138,
+      "self_share": 0.0011566447141819116,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "does I/O: os.environ.get, pathlib.Path"
+      ],
+      "warnings": [],
+      "params": [
+        {
+          "name": "font_family",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "bold",
+          "annotation": "bool",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "str",
+      "source": "def _caption_font_file(font_family: str, bold: bool) -> str:\n    font_files = {\n        \"Arial\": (\"arial.ttf\", \"arialbd.ttf\"),\n        \"Verdana\": (\"verdana.ttf\", \"verdanab.ttf\"),\n        \"Georgia\": (\"georgia.ttf\", \"georgiab.ttf\"),\n        \"Times New Roman\": (\"times.ttf\", \"timesbd.ttf\"),\n    }\n    regular_name, bold_name = font_files.get(font_family, font_files[\"Arial\"])\n    if os.name == \"nt\":\n        font_path = Path(os.environ.get(\"WINDIR\", r\"C:\\Windows\")) / \"Fonts\" / (bold_name if bold else regular_name)\n        if font_path.exists():\n            return str(font_path).replace(\"\\\\\", \"/\").replace(\":/\", r\"\\:/\")\n    return \"\"",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains._attach_watermark_filter",
+      "file": "app/services/filter_chains.py",
+      "line": 179,
+      "end_line": 232,
+      "name": "_attach_watermark_filter",
+      "qualname": "_attach_watermark_filter",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0019093,
+      "cumtime": 0.0184412,
+      "share": 0.01340408251314741,
+      "self_share": 0.00138778467466067,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "calls _caption_font_file, which does I/O: os.environ.get, pathlib.Path"
+      ],
+      "warnings": [
+        "calls _caption_font_file, _escape_drawtext, _num, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "filter_complex",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "video_label",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "watermark",
+          "annotation": "Optional[Dict[str, Any]]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "tuple[str, str]",
+      "source": "def _attach_watermark_filter(\n    filter_complex: str,\n    video_label: str,\n    watermark: Optional[Dict[str, Any]],\n) -> tuple[str, str]:\n    \"\"\"Attaches a fixed or smoothly moving text watermark (@handle) via FFmpeg drawtext.\"\"\"\n    if not watermark or not isinstance(watermark, dict):\n        return filter_complex, video_label\n    if not watermark.get(\"enabled\"):\n        return filter_complex, video_label\n    text = str(watermark.get(\"text\") or \"\").strip()\n    if not text:\n        return filter_complex, video_label\n\n    font_family = str(watermark.get(\"fontFamily\", \"Arial\"))\n    if font_family not in {\"Arial\", \"Verdana\", \"Georgia\", \"Times New Roman\"}:\n        font_family = \"Arial\"\n    font_size = max(12, min(160, int(watermark.get(\"fontSize\", 34) or 34)))\n    font_file = _caption_font_file(font_family, True)\n    color = str(watermark.get(\"color\", \"#ffffff\")).lstrip(\"#\")\n    if not re.fullmatch(r\"[0-9a-fA-F]{6}\", color):\n        color = \"FFFFFF\"\n    opacity = _num(watermark.get(\"opacity\"), 0.65, 0.05, 1.0)\n    margin = max(0, min(240, int(watermark.get(\"margin\", 28) or 28)))\n    position = str(watermark.get(\"position\", \"bottom-right\"))\n\n    if position == \"top-left\":\n        x_expr, y_expr = f\"{margin}\", f\"{margin}\"\n    elif position == \"top-right\":\n        x_expr, y_expr = f\"w-text_w-{margin}\", f\"{margin}\"\n    elif position == \"bottom-left\":\n        x_expr, y_expr = f\"{margin}\", f\"h-text_h-{margin}\"\n    elif position == \"center\":\n        x_expr, y_expr = \"(w-text_w)/2\", \"(h-text_h)/2\"\n    elif position == \"moving\":\n        x_expr = f\"(w-text_w)/2+max(0\\\\,(w-text_w-{margin * 2})/2)*sin(t*0.55)\"\n        y_expr = f\"(h-text_h)/2+max(0\\\\,(h-text_h-{margin * 2})/2)*cos(t*0.41)\"\n    else:\n        x_expr, y_expr = f\"w-text_w-{margin}\", f\"h-text_h-{margin}\"\n\n    escaped_text = _escape_drawtext(text)\n    font_option = f\":fontfile='{font_file}'\" if font_file else f\":font='{font_family}'\"\n    border_alpha = round(opacity * 0.75, 3)\n    box_alpha = round(opacity * 0.45, 3)\n    box_option = f\":box=1:boxcolor=black@{box_alpha:.3f}:boxborderw=10\" if watermark.get(\"background\") else \":box=0\"\n\n    out_label = f\"{video_label}_wm\"\n    drawtext = (\n        f\"[{video_label}]drawtext=text='{escaped_text}'{font_option}\"\n        f\":fontsize={font_size}:fontcolor=0x{color}@{opacity:.3f}\"\n        f\":borderw=2:bordercolor=black@{border_alpha:.3f}:expansion=none\"\n        f\":x='{x_expr}':y='{y_expr}'{box_option}[{out_label}]\"\n    )\n    return f\"{filter_complex};{drawtext}\", out_label",
+      "calls": [
+        "_caption_font_file",
+        "_escape_drawtext",
+        "_num"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.whisper_service._hms_to_seconds",
+      "file": "app/services/whisper_service.py",
+      "line": 22,
+      "end_line": 24,
+      "name": "_hms_to_seconds",
+      "qualname": "_hms_to_seconds",
+      "module": "app.services.whisper_service",
+      "kind": "function",
+      "ncalls": 12060,
+      "tottime": 0.0133733,
+      "cumtime": 0.0154951,
+      "share": 0.01126269434469939,
+      "self_share": 0.009720452935442063,
+      "portability": 1.0,
+      "score": 0.0,
+      "blockers": [],
+      "warnings": [],
+      "params": [
+        {
+          "name": "h",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "m",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "s",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "ms",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "float",
+      "source": "def _hms_to_seconds(h: str, m: str, s: str, ms: str) -> float:\n    ms_padded = ms.ljust(3, \"0\")[:3]\n    return int(h) * 3600 + int(m) * 60 + int(s) + int(ms_padded) / 1000.0",
+      "calls": [],
+      "covered_by": "app.services.whisper_service.parse_srt_text",
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains.compute_anti_fingerprint_variation",
+      "file": "app/services/filter_chains.py",
+      "line": 235,
+      "end_line": 284,
+      "name": "compute_anti_fingerprint_variation",
+      "qualname": "compute_anti_fingerprint_variation",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0020213,
+      "cumtime": 0.006125,
+      "share": 0.004451988232491805,
+      "self_share": 0.0014691924594833774,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "not deterministic: random.Random, random.SystemRandom"
+      ],
+      "warnings": [
+        "calls _num, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "anti_fp",
+          "annotation": "Optional[Any]",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "video_id",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "index",
+          "annotation": "int",
+          "default": "0",
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "Dict[str, Any]",
+      "source": "def compute_anti_fingerprint_variation(\n    anti_fp: Optional[Any],\n    video_id: str,\n    index: int = 0,\n) -> Dict[str, Any]:\n    \"\"\"\n    Computes controlled per-video micro-variations (speed, brightness, contrast,\n    saturation, extra zoom, temporal grain) so every exported video in a batch\n    has a distinct visual and temporal fingerprint.\n    \"\"\"\n    raw: Dict[str, Any] = {}\n    if hasattr(anti_fp, \"model_dump\"):\n        raw = anti_fp.model_dump()\n    elif isinstance(anti_fp, dict):\n        raw = dict(anti_fp)\n\n    if not raw.get(\"enabled\"):\n        return {\n            \"enabled\": False,\n            \"speedMult\": 1.0,\n            \"brightnessDelta\": 0.0,\n            \"contrastDelta\": 0.0,\n            \"saturationDelta\": 0.0,\n            \"zoomDelta\": 0.0,\n            \"grainStrength\": 0,\n        }\n\n    seed_val = int(raw.get(\"seed\") or 0)\n    if seed_val > 0:\n        digest = hashlib.sha256(f\"{seed_val}:{video_id}:{index}\".encode(\"utf-8\")).digest()\n        rng = random.Random(int.from_bytes(digest[:8], \"big\"))\n    else:\n        rng = random.SystemRandom()\n\n    speed_j = _num(raw.get(\"speedJitter\"), 0.03, 0.0, 0.15)\n    bright_j = _num(raw.get(\"brightnessJitter\"), 3.0, 0.0, 20.0)\n    contrast_j = _num(raw.get(\"contrastJitter\"), 4.0, 0.0, 20.0)\n    sat_j = _num(raw.get(\"saturationJitter\"), 4.0, 0.0, 20.0)\n    zoom_j = _num(raw.get(\"zoomJitter\"), 0.03, 0.0, 0.10)\n    grain = max(0, min(20, int(raw.get(\"grainStrength\", 4) or 0)))\n\n    return {\n        \"enabled\": True,\n        \"speedMult\": round(1.0 + rng.uniform(-speed_j, speed_j), 4) if speed_j > 0 else 1.0,\n        \"brightnessDelta\": round(rng.uniform(-bright_j, bright_j), 2) if bright_j > 0 else 0.0,\n        \"contrastDelta\": round(rng.uniform(-contrast_j, contrast_j), 2) if contrast_j > 0 else 0.0,\n        \"saturationDelta\": round(rng.uniform(-sat_j, sat_j), 2) if sat_j > 0 else 0.0,\n        \"zoomDelta\": round(rng.uniform(0.0, zoom_j), 4) if zoom_j > 0 else 0.0,\n        \"grainStrength\": grain,\n    }",
+      "calls": [
+        "_num"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.render_worker.build_batch_output_names",
+      "file": "app/services/render_worker.py",
+      "line": 78,
+      "end_line": 109,
+      "name": "build_batch_output_names",
+      "qualname": "build_batch_output_names",
+      "module": "app.services.render_worker",
+      "kind": "function",
+      "ncalls": 1,
+      "tottime": 0.000375,
+      "cumtime": 0.0051244,
+      "share": 0.0037246968977275112,
+      "self_share": 0.00027257070811174315,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "calls sanitize_clean_stem, which does I/O: pathlib.Path"
+      ],
+      "warnings": [
+        "calls sanitize_clean_stem, they get ported together with it"
+      ],
+      "params": [
+        {
+          "name": "config",
+          "annotation": "ProjectConfig",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "Dict[str, str]",
+      "source": "def build_batch_output_names(config: ProjectConfig) -> Dict[str, str]:\n    \"\"\"\n    Precomputes unique `.mp4` output filenames for every video in the batch according\n    to `config.exportNaming` (`clean`, `sequential`, or `prefix`).\n    \"\"\"\n    naming = config.exportNaming\n    mode = naming.mode\n    raw_prefix = sanitize_clean_stem(naming.prefix or \"video\", fallback=\"video\")\n    start_num = max(0, int(naming.startNumber))\n    pad = max(1, min(6, int(naming.padDigits)))\n\n    used_lower: set[str] = set()\n    result: Dict[str, str] = {}\n\n    for idx, video in enumerate(config.videos):\n        seq = str(start_num + idx).zfill(pad)\n        if mode == \"sequential\":\n            base = f\"video_{seq}\"\n        elif mode == \"prefix\":\n            base = f\"{raw_prefix}_{seq}\"\n        else:\n            base = sanitize_clean_stem(video.originalName or video.filename, fallback=f\"video_{seq}\")\n\n        candidate = f\"{base}.mp4\"\n        suffix = 2\n        while candidate.lower() in used_lower:\n            candidate = f\"{base}_{suffix}.mp4\"\n            suffix += 1\n        used_lower.add(candidate.lower())\n        result[video.id] = candidate\n\n    return result",
+      "calls": [
+        "sanitize_clean_stem"
+      ],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.render_worker.sanitize_clean_stem",
+      "file": "app/services/render_worker.py",
+      "line": 68,
+      "end_line": 75,
+      "name": "sanitize_clean_stem",
+      "qualname": "sanitize_clean_stem",
+      "module": "app.services.render_worker",
+      "kind": "function",
+      "ncalls": 101,
+      "tottime": 0.0004405,
+      "cumtime": 0.0046021000000000005,
+      "share": 0.0033450604154694756,
+      "self_share": 0.0003201797251285943,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "does I/O: pathlib.Path"
+      ],
+      "warnings": [],
+      "params": [
+        {
+          "name": "raw_name",
+          "annotation": "str",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "fallback",
+          "annotation": "str",
+          "default": "'video'",
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "str",
+      "source": "def sanitize_clean_stem(raw_name: str, fallback: str = \"video\") -> str:\n    \"\"\"Strips #hashtags, emojis and unsafe filename chars into a clean Windows-safe stem.\"\"\"\n    stem = Path(raw_name or fallback).stem\n    # Remove trailing hashtag clusters like #fyp#viral#2024 while keeping main words\n    stem = re.sub(r\"#[A-Za-z0-9_\\u00C0-\\u024F]+\", \" \", stem)\n    stem = re.sub(r\"[^A-Za-z0-9_\\-\\u00C0-\\u024F]+\", \"_\", stem).strip(\"_-\")\n    stem = re.sub(r\"_+\", \"_\", stem)[:72].strip(\"_-\")\n    return stem or fallback",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains._mixed_channel_mixer",
+      "file": "app/services/filter_chains.py",
+      "line": 313,
+      "end_line": 320,
+      "name": "_mixed_channel_mixer",
+      "qualname": "_mixed_channel_mixer",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0007417000000000001,
+      "cumtime": 0.0018708,
+      "share": 0.0013598007486278643,
+      "self_share": 0.0005391085178839465,
+      "portability": 1.0,
+      "score": 0.0,
+      "blockers": [],
+      "warnings": [],
+      "params": [
+        {
+          "name": "target",
+          "annotation": "tuple",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "amount",
+          "annotation": "float",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "str",
+      "source": "def _mixed_channel_mixer(target: tuple, amount: float) -> str:\n    names = (\"rr\", \"rg\", \"rb\", \"gr\", \"gg\", \"gb\", \"br\", \"bg\", \"bb\")\n    values = []\n    for r in range(3):\n        for c in range(3):\n            identity = 1.0 if r == c else 0.0\n            values.append((1.0 - amount) * identity + amount * target[r][c])\n    return \"colorchannelmixer=\" + \":\".join(f\"{n}={v:.4f}\" for n, v in zip(names, values))",
+      "calls": [],
+      "covered_by": "app.services.filter_chains.build_filter_chain",
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.render_worker.BatchRenderManager.__init__",
+      "file": "app/services/render_worker.py",
+      "line": 155,
+      "end_line": 160,
+      "name": "__init__",
+      "qualname": "BatchRenderManager.__init__",
+      "module": "app.services.render_worker",
+      "kind": "method",
+      "ncalls": 1,
+      "tottime": 0.0000126,
+      "cumtime": 0.0016592,
+      "share": 0.001205998183730678,
+      "self_share": 9.15837579255457e-6,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "method (module-level functions, @staticmethods and @classmethods only for now)",
+        "does I/O: asyncio.Semaphore"
+      ],
+      "warnings": [
+        "missing type hints, types are inferred from recorded calls"
+      ],
+      "params": [
+        {
+          "name": "self",
+          "annotation": null,
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "max_global_workers",
+          "annotation": "int",
+          "default": "4",
+          "kwonly": false,
+          "splat": false
+        },
+        {
+          "name": "jobs_dir",
+          "annotation": "Path",
+          "default": "JOBS_DIR",
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": null,
+      "source": "    def __init__(self, max_global_workers: int = 4, jobs_dir: Path = JOBS_DIR):\n        self.jobs: Dict[str, JobState] = {}\n        self._global_semaphore = asyncio.Semaphore(max_global_workers)\n        self.jobs_dir = jobs_dir\n        self.jobs_dir.mkdir(parents=True, exist_ok=True)\n        self._load_jobs()",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.border_detection._fast_anything_load",
+      "file": "app/services/border_detection.py",
+      "line": 179,
+      "end_line": 190,
+      "name": "_fast_anything_load",
+      "qualname": "_fast_anything_load",
+      "module": "app.services.border_detection",
+      "kind": "function",
+      "ncalls": 1,
+      "tottime": 0.0000121,
+      "cumtime": 0.0016575,
+      "share": 0.0012047625298539047,
+      "self_share": 8.794948181738912e-6,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "does I/O: os.environ.get, os.path.abspath, sys.path.append"
+      ],
+      "warnings": [
+        "missing type hints, types are inferred from recorded calls"
+      ],
+      "params": [],
+      "returns": null,
+      "source": "def _fast_anything_load():\n    import os, sys\n    if os.environ.get(\"FAST_ANYTHING_DISABLE\"):\n        return None\n    lib = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), \"../../.fast/lib\"))\n    if lib not in sys.path:\n        sys.path.append(lib)\n    try:\n        from fa_app_services_border_detection_scan_gray_borders import scan_gray_borders\n    except ImportError:\n        return None\n    return scan_gray_borders",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.render_worker.BatchRenderManager._load_jobs",
+      "file": "app/services/render_worker.py",
+      "line": 162,
+      "end_line": 169,
+      "name": "_load_jobs",
+      "qualname": "BatchRenderManager._load_jobs",
+      "module": "app.services.render_worker",
+      "kind": "method",
+      "ncalls": 1,
+      "tottime": 0.0000295,
+      "cumtime": 0.0014059,
+      "share": 0.001021885756091466,
+      "self_share": 0.000021442229038123796,
+      "portability": 0.0,
+      "score": 0.0,
+      "blockers": [
+        "method (module-level functions, @staticmethods and @classmethods only for now)"
+      ],
+      "warnings": [
+        "missing type hints, types are inferred from recorded calls"
+      ],
+      "params": [
+        {
+          "name": "self",
+          "annotation": null,
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "None",
+      "source": "    def _load_jobs(self) -> None:\n        for path in self.jobs_dir.glob(\"*.json\"):\n            try:\n                state = JobState.from_dict(json.loads(path.read_text(encoding=\"utf-8\")))\n                state.processing = 0\n                self.jobs[state.job_id] = state\n            except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):\n                logger.warning(\"job_state_ignored path=%s\", path)",
+      "calls": [],
+      "covered_by": null,
+      "owner": null,
+      "records": {}
+    },
+    {
+      "id": "app.services.filter_chains._atempo_chain",
+      "file": "app/services/filter_chains.py",
+      "line": 386,
+      "end_line": 399,
+      "name": "_atempo_chain",
+      "qualname": "_atempo_chain",
+      "module": "app.services.filter_chains",
+      "kind": "function",
+      "ncalls": 100,
+      "tottime": 0.0002014,
+      "cumtime": 0.00026210000000000003,
+      "share": 0.00019050875358956771,
+      "self_share": 0.00014638864163654683,
+      "portability": 1.0,
+      "score": 0.0,
+      "blockers": [],
+      "warnings": [],
+      "params": [
+        {
+          "name": "speed",
+          "annotation": "float",
+          "default": null,
+          "kwonly": false,
+          "splat": false
+        }
+      ],
+      "returns": "list[str]",
+      "source": "def _atempo_chain(speed: float) -> list[str]:\n    \"\"\"atempo only accepts 0.5..2.0 per instance, so chain several for larger changes.\"\"\"\n    if abs(speed - 1.0) < 1e-3:\n        return []\n    parts: list[str] = []\n    remaining = speed\n    while remaining > 2.0:\n        parts.append(\"atempo=2.0\")\n        remaining /= 2.0\n    while remaining < 0.5:\n        parts.append(\"atempo=0.5\")\n        remaining /= 0.5\n    parts.append(f\"atempo={remaining:.4f}\")\n    return parts",
+      "calls": [],
+      "covered_by": "app.services.filter_chains.build_audio_chain",
+      "owner": null,
+      "records": {}
+    }
+  ],
+  "ports": {
+    "app.services.border_detection.scan_gray_borders": {
+      "id": "app.services.border_detection.scan_gray_borders",
+      "file": "app/services/border_detection.py",
+      "module": "app.services.border_detection",
+      "func": "scan_gray_borders",
+      "ext": "fa_app_services_border_detection_scan_gray_borders",
+      "crate_dir": ".fast/ports/app.services.border_detection.scan_gray_borders",
+      "recorded": 150,
+      "calls_seen": 150,
+      "verify": {
+        "built": true,
+        "build_log": null,
+        "total": 450,
+        "derived": 300,
+        "edges": 100,
+        "held_out": 30,
+        "passed": 450,
+        "failed": 0,
+        "failures": [],
+        "micro": {
+          "original_ns": 10200154.000000715,
+          "rust_ns": 63514.66659301271,
+          "speedup": 160.59525377596557,
+          "clock_ns": 0.0
+        },
+        "lang": "python",
+        "source_hash": "4790627a76db68ca"
+      },
+      "enabled": true,
+      "lang": "python",
+      "owner": null,
+      "line": 7,
+      "sources": [
+        "def scan_gray_borders(\n    gray_bytes: bytes,\n    width: int,\n    height: int,\n    detect_black: bool = True,\n    detect_white: bool = False,\n    sensitivity: float = 0.85,\n) -> Dict[str, int]:\n    \"\"\"\n    Pure pixel-buffer scan for uniform black or white edge bars on a row-major\n    8-bit grayscale frame (`len(gray_bytes) == width * height`).\n    \"\"\"\n    h = height\n    w = width\n    if w <= 0 or h <= 0 or len(gray_bytes) < w * h:\n        return {\"top\": 0, \"bottom\": 0, \"left\": 0, \"right\": 0}\n\n    # Realistic thresholds for compressed video\n    black_thresh = int(38 + (1.0 - sensitivity) * 45)  # 38 to 83\n    white_thresh = int(212 - (1.0 - sensitivity) * 45)  # 212 to 167\n\n    def is_border_pixel(val: int) -> bool:\n        if detect_black and val <= black_thresh:\n            return True\n        if detect_white and val >= white_thresh:\n            return True\n        return False\n\n    # Top scan (max 45% height) with consecutive miss tolerance\n    top = 0\n    misses = 0\n    max_top = int(h * 0.45)\n    row_denom = w / 4\n    for y in range(max_top):\n        row_start = y * w\n        border_count = sum(1 for px in gray_bytes[row_start : row_start + w : 4] if is_border_pixel(px))\n        if border_count / row_denom >= 0.76:\n            top = y\n            misses = 0\n        else:\n            misses += 1\n            if misses > 2:\n                break\n\n    # Bottom scan (max 45% height) with consecutive miss tolerance\n    bottom = 0\n    misses = 0\n    min_bottom = int(h * 0.55)\n    for y in range(h - 1, min_bottom, -1):\n        row_start = y * w\n        border_count = sum(1 for px in gray_bytes[row_start : row_start + w : 4] if is_border_pixel(px))\n        if border_count / row_denom >= 0.76:\n            bottom = h - 1 - y\n            misses = 0\n        else:\n            misses += 1\n            if misses > 2:\n                break\n\n    # Left scan (max 45% width) with consecutive miss tolerance\n    left = 0\n    misses = 0\n    max_left = int(w * 0.45)\n    valid_h_slice = range(top, max(top + 1, h - bottom), 4)\n    slice_len = max(1, len(valid_h_slice))\n    for x in range(max_left):\n        border_count = sum(1 for y in valid_h_slice if is_border_pixel(gray_bytes[y * w + x]))\n        if border_count / slice_len >= 0.76:\n            left = x\n            misses = 0\n        else:\n            misses += 1\n            if misses > 2:\n                break\n\n    # Right scan (max 45% width) with consecutive miss tolerance\n    right = 0\n    misses = 0\n    min_right = int(w * 0.55)\n    for x in range(w - 1, min_right, -1):\n        border_count = sum(1 for y in valid_h_slice if is_border_pixel(gray_bytes[y * w + x]))\n        if border_count / slice_len >= 0.76:\n            right = w - 1 - x\n            misses = 0\n        else:\n            misses += 1\n            if misses > 2:\n                break\n\n    return {\"top\": top, \"bottom\": bottom, \"left\": left, \"right\": right}"
+      ]
+    },
+    "app.services.filter_chains._wrap_caption": {
+      "id": "app.services.filter_chains._wrap_caption",
+      "file": "app/services/filter_chains.py",
+      "module": "app.services.filter_chains",
+      "func": "_wrap_caption",
+      "ext": "fa_app_services_filter_chains__wrap_caption",
+      "crate_dir": ".fast/ports/app.services.filter_chains._wrap_caption",
+      "recorded": 500,
+      "calls_seen": 3000,
+      "verify": {
+        "built": true,
+        "build_log": null,
+        "total": 800,
+        "derived": 300,
+        "edges": 100,
+        "held_out": 100,
+        "passed": 800,
+        "failed": 0,
+        "failures": [],
+        "micro": {
+          "original_ns": 1800.600002752617,
+          "rust_ns": 460.8000162988901,
+          "speedup": 3.90755195109344,
+          "clock_ns": 0.0
+        },
+        "lang": "python",
+        "source_hash": "175d22c643df340b"
+      },
+      "enabled": true,
+      "lang": "python",
+      "owner": null,
+      "line": 52,
+      "sources": [
+        "def _wrap_caption(text: str, max_chars: int) -> str:\n    lines = []\n    for paragraph in text.splitlines() or [text]:\n        words = paragraph.split()\n        line = \"\"\n        for word in words:\n            candidate = f\"{line} {word}\".strip()\n            if line and len(candidate) > max_chars:\n                lines.append(line)\n                line = word\n            else:\n                line = candidate\n        if line:\n            lines.append(line)\n    return \"\\n\".join(lines)"
+      ]
+    },
+    "app.services.whisper_service.parse_srt_text": {
+      "id": "app.services.whisper_service.parse_srt_text",
+      "file": "app/services/whisper_service.py",
+      "module": "app.services.whisper_service",
+      "func": "parse_srt_text",
+      "ext": "fa_app_services_whisper_service_parse_srt_text",
+      "crate_dir": ".fast/ports/app.services.whisper_service.parse_srt_text",
+      "recorded": 51,
+      "calls_seen": 51,
+      "verify": {
+        "built": true,
+        "build_log": null,
+        "total": 259,
+        "derived": 208,
+        "edges": 8,
+        "held_out": 10,
+        "passed": 259,
+        "failed": 0,
+        "failures": [],
+        "micro": {
+          "original_ns": 646780.3919518951,
+          "rust_ns": 48643.13728723894,
+          "speedup": 13.296436620291177,
+          "clock_ns": 0.0
+        },
+        "lang": "python",
+        "source_hash": "8fe04cd43fdfd601"
+      },
+      "enabled": true,
+      "lang": "python",
+      "owner": null,
+      "line": 27,
+      "sources": [
+        "def parse_srt_text(content: str) -> List[Dict[str, Any]]:\n    \"\"\"Parses SRT (or WebVTT-like) subtitle text into CaptionCue dicts.\"\"\"\n    cleaned = (content or \"\").lstrip(\"\\ufeff\").replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    blocks = re.split(r\"\\n{2,}\", cleaned.strip())\n    cues: List[Dict[str, Any]] = []\n\n    for block in blocks:\n        lines = [ln.strip() for ln in block.split(\"\\n\") if ln.strip()]\n        if not lines:\n            continue\n        time_line_idx = -1\n        match = None\n        for idx, ln in enumerate(lines):\n            m = _SRT_TIME_RE.search(ln)\n            if m:\n                time_line_idx = idx\n                match = m\n                break\n        if not match or time_line_idx < 0:\n            continue\n        start = _hms_to_seconds(*match.groups()[:4])\n        end = _hms_to_seconds(*match.groups()[4:8])\n        text_lines = lines[time_line_idx + 1 :]\n        raw_text = \"\\n\".join(text_lines)\n        plain_text = re.sub(r\"<[^>]+>\", \"\", raw_text).strip()\n        if plain_text and end > start:\n            cues.append({\n                \"text\": plain_text,\n                \"start\": round(start, 3),\n                \"end\": round(end, 3),\n            })\n\n    return cues",
+        "def _hms_to_seconds(h: str, m: str, s: str, ms: str) -> float:\n    ms_padded = ms.ljust(3, \"0\")[:3]\n    return int(h) * 3600 + int(m) * 60 + int(s) + int(ms_padded) / 1000.0"
+      ]
+    }
+  },
+  "bench": {
+    "lang": "python",
+    "command": [
+      "python",
+      "-m",
+      "scripts.bench_workload"
+    ],
+    "runs": 5,
+    "ports": [
+      "app.services.border_detection.scan_gray_borders",
+      "app.services.filter_chains._wrap_caption",
+      "app.services.whisper_service.parse_srt_text"
+    ],
+    "before": {
+      "median": 2.7421923,
+      "mean": 2.77469074,
+      "min": 2.578887,
+      "max": 2.9805783,
+      "stddev": 0.16940429212525396
+    },
+    "after": {
+      "median": 1.1096893,
+      "mean": 1.0987204,
+      "min": 1.0340312,
+      "max": 1.1408765,
+      "stddev": 0.03634516845111603
+    },
+    "speedup": 2.4940127531935206,
+    "speedup_q1": 2.422811198477507,
+    "speedup_q3": 2.6405086491754544,
+    "aa": {
+      "median": -3.050814488830711,
+      "q1": -10.56240444490044,
+      "q3": 10.971421233995827
+    },
+    "verdict": "faster",
+    "cpu_before": {
+      "median": 3.640625,
+      "mean": 3.55,
+      "min": 2.953125,
+      "max": 3.984375,
+      "stddev": 0.33951942138852675
+    },
+    "cpu_after": {
+      "median": 1.515625,
+      "mean": 1.621875,
+      "min": 1.328125,
+      "max": 2.015625,
+      "stddev": 0.28664955738671566
+    },
+    "cpu_speedup": 1.9484536082474226,
+    "scope": {
+      "date": "2026-11-28",
+      "os": "windows",
+      "arch": "x86_64",
+      "cpus": 12,
+      "cpu": "12th Gen Intel(R) Core(TM) i5-12450H"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "job_id": "test-errors",
+  "total": 2,
+  "finished": 1,
+  "processing": 0,
+  "waiting": 0,
+  "errors": 1,
+  "items": {
+    "bad": {
+      "status": "error",
+      "progress": 0,
+      "durationSeconds": 0.0,
+      "error": "invalid crop"
+    },
+    "good": {
+      "status": "done",
+      "progress": 100,
+      "durationSeconds": 0.0,
+      "outputFilename": "good.mp4",
+      "outputPath": "C:\\Users\\gilwa\\AppData\\Local\\Temp\\tmp7g8yrwul\\outputs\\good.mp4",
+      "downloadUrl": "/api/render/download/good.mp4"
+    }
+  },
+  "cancelled": false,
+  "started_at": 1795882218.8360445,
+  "output_directory": null
+}

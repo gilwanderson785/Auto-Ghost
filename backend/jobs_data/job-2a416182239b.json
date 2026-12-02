@@ -1,0 +1,21 @@
+{
+  "job_id": "job-2a416182239b",
+  "total": 1,
+  "finished": 1,
+  "processing": 0,
+  "waiting": 0,
+  "errors": 0,
+  "items": {
+    "vid-1795882517423-4dbtv": {
+      "status": "done",
+      "progress": 100,
+      "durationSeconds": 4.828,
+      "outputFilename": "100_gusta_pimba23gt_Nossa.mp4",
+      "outputPath": "C:\\Users\\gilwa\\Downloads\\PROJETO EDITOR EM MASSA\\backend\\outputs\\100_gusta_pimba23gt_Nossa.mp4",
+      "downloadUrl": "/api/render/download/100_gusta_pimba23gt_Nossa.mp4"
+    }
+  },
+  "cancelled": false,
+  "started_at": 1795882542.769372,
+  "output_directory": null
+}

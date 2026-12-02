@@ -28,7 +28,8 @@ export type SidebarTab = 'videos' | 'template' | 'config' | 'filtros' | 'audio' 
 
 export const MAX_HISTORY_STEPS = 60;
 export const HISTORY_COALESCE_MS = 500;
-export const AUTOSAVE_STORAGE_KEY = 'mass_video_editor_autosave_v1';
+export const AUTOSAVE_STORAGE_KEY = 'auto_ghost_autosave_v1';
+const LEGACY_AUTOSAVE_STORAGE_KEY = 'mass_video_editor_autosave_v1';
 
 export const DIRECT_RESOLUTION_PRESETS: Record<
   Exclude<DirectResolutionMode, 'original' | 'custom'>,
@@ -428,7 +429,9 @@ export function normalizeVideoSettings(raw: unknown): VideoSettings {
 export function loadAutoSavedState(): Partial<AutoSavedProjectState> {
   if (typeof window === 'undefined' || !window.localStorage) return {};
   try {
-    const raw = window.localStorage.getItem(AUTOSAVE_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(AUTOSAVE_STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_AUTOSAVE_STORAGE_KEY);
     if (!raw) return {};
     const data = JSON.parse(raw);
     if (!data || typeof data !== 'object') return {};
@@ -544,6 +547,7 @@ export function clearAutoSavedState(): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
     window.localStorage.removeItem(AUTOSAVE_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_AUTOSAVE_STORAGE_KEY);
   } catch {
     // ignore
   }

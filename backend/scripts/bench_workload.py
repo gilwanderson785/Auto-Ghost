@@ -1,5 +1,5 @@
 # language: Python, file: backend/scripts/bench_workload.py
-"""Representative CPU workload for Mass Video Editor backend profiling & benchmarking."""
+"""Representative CPU workload for Auto-Ghost backend profiling & benchmarking."""
 import sys
 from pathlib import Path
 import numpy as np

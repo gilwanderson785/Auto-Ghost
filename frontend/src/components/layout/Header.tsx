@@ -120,8 +120,8 @@ export const Header: React.FC = () => {
           </div>
           <div>
             <h1 className="text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
-              <span>Mass Video Editor</span>
-              <span className="text-[10px] bg-primary/20 text-primary-light font-mono px-1.5 py-0.5 rounded font-normal">v1.0</span>
+              <span>Auto-Ghost</span>
+              <span className="text-[10px] bg-primary/20 text-primary-light font-mono px-1.5 py-0.5 rounded font-normal">v2.0</span>
             </h1>
           </div>
         </div>

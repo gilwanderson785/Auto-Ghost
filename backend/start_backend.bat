@@ -1,5 +1,5 @@
 @echo off
-title Mass Video Editor - Backend
+title Auto-Ghost - Backend
 cd /d "%~dp0"
 echo Iniciando o Backend (FastAPI + Uvicorn)...
 python run.py

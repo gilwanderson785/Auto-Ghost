@@ -21,3 +21,6 @@ Thumbs.db
 # Tooling caches
 graphify-out/
 scratch/
+backend/.fast/target/
+backend/.fast/recordings/
+backend/.fast/*.log

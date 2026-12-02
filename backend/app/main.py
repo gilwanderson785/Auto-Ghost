@@ -15,8 +15,8 @@ from .api.presets import router as presets_router
 from .api.captions import router as captions_router
 
 app = FastAPI(
-    title="Mass Video Editor API",
-    description="High-performance batch video editor backend powered by FFmpeg & OpenCV",
+    title="Auto-Ghost API",
+    description="Auto-Ghost — High-performance batch video editor backend powered by FFmpeg, OpenCV & Rust",
     version="2.0.0",
 )
 
@@ -50,11 +50,11 @@ app.include_router(captions_router)
 async def health_check():
     return {
         "status": "healthy",
-        "service": "Mass Video Editor API",
+        "service": "Auto-Ghost API",
         "version": "2.0.0",
     }
 
 
 @app.get("/")
 async def root():
-    return {"message": "Mass Video Editor Backend is running."}
+    return {"message": "Auto-Ghost Backend is running."}

@@ -7,7 +7,8 @@ import { API_BASE_URL } from '../../config';
 import type { VideoItem } from '../../types/editor';
 import { UploadCloud, Sparkles, Loader2, FolderOpen, HardDrive } from 'lucide-react';
 
-const LAST_FOLDER_KEY = 'mass_video_editor_last_input_folder_v1';
+const LAST_FOLDER_KEY = 'auto_ghost_last_input_folder_v1';
+const LEGACY_LAST_FOLDER_KEY = 'mass_video_editor_last_input_folder_v1';
 
 interface ScannedLocalVideo {
   id: string;
@@ -34,7 +35,11 @@ export const VideoUploader: React.FC = () => {
   const [showFolderPanel, setShowFolderPanel] = useState(false);
   const [folderPath, setFolderPath] = useState<string>(() => {
     try {
-      return window.localStorage.getItem(LAST_FOLDER_KEY) || '';
+      return (
+        window.localStorage.getItem(LAST_FOLDER_KEY) ||
+        window.localStorage.getItem(LEGACY_LAST_FOLDER_KEY) ||
+        ''
+      );
     } catch {
       return '';
     }

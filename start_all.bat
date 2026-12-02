@@ -1,15 +1,15 @@
 @echo off
-title Mass Video Editor Launcher
+title Auto-Ghost Launcher
 echo ========================================================
-echo         MASS VIDEO EDITOR - EDITOR EM MASSA
+echo          AUTO-GHOST - EDITOR DE VIDEOS EM MASSA
 echo ========================================================
 echo.
 echo Iniciando Backend e Frontend...
 echo.
 
-start "Mass Video Editor - Backend" cmd /k "cd /d %~dp0backend && python run.py"
+start "Auto-Ghost - Backend" cmd /k "cd /d %~dp0backend && python run.py"
 timeout /t 2 /nobreak > nul
-start "Mass Video Editor - Frontend" cmd /k "cd /d %~dp0frontend && npm run dev"
+start "Auto-Ghost - Frontend" cmd /k "cd /d %~dp0frontend && npm run dev"
 
 echo.
 echo Servicos iniciados!

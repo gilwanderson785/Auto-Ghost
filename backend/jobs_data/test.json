@@ -9,16 +9,16 @@
     "one": {
       "status": "done",
       "progress": 100,
-      "durationSeconds": 0.672,
+      "durationSeconds": 1.079,
       "outputFilename": "source.mp4",
-      "outputPath": "C:\\Users\\gilwa\\AppData\\Local\\Temp\\tmpbpgr8hiv\\outputs\\source.mp4",
+      "outputPath": "C:\\Users\\gilwa\\AppData\\Local\\Temp\\tmp523xkhjs\\outputs\\source.mp4",
       "downloadUrl": "/api/render/download/source.mp4",
       "coverFilename": "source_capa.jpg",
-      "coverPath": "C:\\Users\\gilwa\\AppData\\Local\\Temp\\tmpbpgr8hiv\\outputs\\source_capa.jpg",
+      "coverPath": "C:\\Users\\gilwa\\AppData\\Local\\Temp\\tmp523xkhjs\\outputs\\source_capa.jpg",
       "coverUrl": "/api/render/download-cover/source_capa.jpg"
     }
   },
   "cancelled": false,
-  "started_at": 1795882218.0083294,
+  "started_at": 1796171790.4562314,
   "output_directory": null
 }

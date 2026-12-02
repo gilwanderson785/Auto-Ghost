@@ -1,6 +1,8 @@
-# Mass Video Editor — Editor de Vídeos em Massa com Template Personalizável
+# Auto-Ghost — Editor de Vídeos em Massa com Template Personalizável
 
-Aplicação web moderna para edição, enquadramento e processamento de vídeos em lote com suporte para até **100 vídeos simultâneos**.
+Aplicação web moderna para edição, enquadramento, anti-fingerprint e processamento de vídeos em lote com suporte para até **100 vídeos simultâneos**.
+
+Repositório oficial: [github.com/gilwanderson785/Auto-Ghost](https://github.com/gilwanderson785/Auto-Ghost)
 
 ---
 

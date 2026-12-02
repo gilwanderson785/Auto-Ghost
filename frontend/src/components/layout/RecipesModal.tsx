@@ -5,7 +5,8 @@ import type { ProjectRecipe } from '../../types/editor';
 import { API_BASE_URL } from '../../config';
 import { X, BookMarked, Plus, Trash2, Check, Sparkles, Loader2 } from 'lucide-react';
 
-const LOCAL_RECIPES_KEY = 'mass_video_editor_recipes_v1';
+const LOCAL_RECIPES_KEY = 'auto_ghost_recipes_v1';
+const LEGACY_LOCAL_RECIPES_KEY = 'mass_video_editor_recipes_v1';
 
 const FALLBACK_BUILTINS: ProjectRecipe[] = [
   {
@@ -51,7 +52,9 @@ const FALLBACK_BUILTINS: ProjectRecipe[] = [
 
 function readLocalRecipes(): ProjectRecipe[] {
   try {
-    const raw = window.localStorage.getItem(LOCAL_RECIPES_KEY);
+    const raw =
+      window.localStorage.getItem(LOCAL_RECIPES_KEY) ||
+      window.localStorage.getItem(LEGACY_LOCAL_RECIPES_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
